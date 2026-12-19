@@ -1258,7 +1258,7 @@
       </nav>
       <div class="header-actions">
         <a class="header-phone" href="tel:+998951451919">+998 95 145 19 19</a>
-        <a class="btn btn-primary btn-sm" href="#royxat">Joy band qilish</a>
+        <a class="btn btn-primary btn-sm" href="#tariflar">Tariflarni ko'rish</a>
       </div>
     </div>
   </header>
@@ -1282,15 +1282,8 @@
           </p>
 
           <div class="hero-cta-row">
-            <a href="#royxat" class="btn btn-primary">Joy band qilish — 500 000 so'mdan</a>
-            <a href="https://t.me/khabibs_academy" target="_blank" rel="noopener" class="btn btn-outline" id="hero-tg-btn">
-              Telegramdan yozish (@khabibs_academy)
-            </a>
-          </div>
-
-          <div class="hero-deposit-note">
-            <span>✓</span>
-            <span>To'liq to'lov shart emas: <strong>kamida 500 000 so'm</strong> boshlang'ich to'lov bilan joyingiz band qilinadi.</span>
+            <a href="#tariflar" class="btn btn-primary">Tariflar va shartlarni ko'rish ↓</a>
+            <a href="#dastur" class="btn btn-outline">5 kunlik dastur</a>
           </div>
 
           <!-- A/B Headline Testing Switcher (works via ?v=1, ?v=2, ?v=3 in Meta Ads too) -->
@@ -1875,16 +1868,6 @@
 
           <div class="faq-item">
             <button type="button" class="faq-q">
-              <span>Ish vaqtida telefon ko'tara olmayman, Telegram orqali gaplashsak bo'ladimi?</span>
-              <span class="faq-plus">+</span>
-            </button>
-            <div class="faq-a">
-              Albatta! Biz barberlar kun bo'yi mijoz bilan band ekanini yaxshi bilamiz. Pastdagi ro'yxatdan o'tish formasida <strong>"Telegramdan yozing"</strong> bandini tanlang yoki to'g'ridan-to'g'ri <strong>@khabibs_academy</strong> ga yozing — sizni bezovta qilmasdan barcha tafsilotlarni Telegramdan yuboramiz.
-            </div>
-          </div>
-
-          <div class="faq-item">
-            <button type="button" class="faq-q">
               <span>VIP 10 tarifida joylar chindan ham cheklanganmi?</span>
               <span class="faq-plus">+</span>
             </button>
@@ -1973,12 +1956,11 @@
             </div>
 
             <div class="field">
-              <label for="f-tariff">Qaysi tarif sizni qiziqtirmoqda?</label>
-              <select id="f-tariff" name="tariff">
+              <label for="f-tariff">Tanlangan tarif *</label>
+              <select id="f-tariff" name="tariff" required>
                 <option value="STANDART (4 900 000 so'm)">STANDART — 4 900 000 so'm</option>
                 <option value="BUSINESS (6 900 000 so'm)" selected>BUSINESS — 6 900 000 so'm (Eng ommabop)</option>
                 <option value="VIP 10 (9 900 000 so'm)">VIP 10 — 9 900 000 so'm (Faqat 10 ta joy)</option>
-                <option value="Maslahat kerak">Hali aniq emas, maslahat kerak</option>
               </select>
             </div>
 
@@ -1995,6 +1977,11 @@
                 </label>
               </div>
             </div>
+
+            <label style="display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--ivory-dim);cursor:pointer;line-height:1.45;padding:4px 2px;">
+              <input id="f-confirm" type="checkbox" required style="width:18px;height:18px;margin-top:2px;accent-color:var(--brass);flex-shrink:0;" />
+              <span>Kurs Toshkentda 5 kun <strong>offline</strong> o'tishini va tanlangan tarif narxini (4 900 000 – 9 900 000 so'm) ko'rdim.</span>
+            </label>
 
             <button type="submit" class="btn btn-primary" id="submit-btn" style="width: 100%; margin-top: 4px;">
               Arizani yuborish va joy band qilish
@@ -2026,8 +2013,8 @@
 
   <!-- MOBILE STICKY CTA BAR -->
   <div class="mobile-sticky">
-    <a href="https://t.me/khabibs_academy" target="_blank" rel="noopener" class="btn btn-outline">Telegram</a>
-    <a href="#royxat" class="btn btn-primary">Joy band qilish</a>
+    <a href="#dastur" class="btn btn-outline">5 kunlik dastur</a>
+    <a href="#tariflar" class="btn btn-primary">Tariflarni ko'rish</a>
   </div>
 
   <script>
@@ -2259,10 +2246,17 @@
       const experience = document.getElementById("f-exp").value;
       const tariff = document.getElementById("f-tariff").value;
       const contactPref = (leadForm.querySelector('input[name="contact_pref"]:checked') || {}).value || "Telegramdan yozing";
+      const confirmChecked = document.getElementById("f-confirm").checked;
 
       if (!fullName || !phone || !region || !experience) {
         formStatus.className = "form-status error";
         formStatus.textContent = "Iltimos, ism, telefon raqam, hudud va tajriba maydonlarini to'ldiring.";
+        return;
+      }
+
+      if (!confirmChecked) {
+        formStatus.className = "form-status error";
+        formStatus.textContent = "Iltimos, kurs Toshkentda 5 kun offline o'tishi va tarif narxlari bilan tanishganingizni tasdiqlang.";
         return;
       }
 
