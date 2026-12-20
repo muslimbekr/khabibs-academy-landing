@@ -8,6 +8,23 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Meta Pixel Code -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '927969766396467');
+  fbq('track', 'PageView');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=927969766396467&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
   <style>
     :root {
       --bg: #070707;
@@ -2291,6 +2308,19 @@
           console.info("Lead payload ready for Google Sheets:", payload);
         }
 
+        // Fire deduplicated Meta Pixel + Conversions API CompleteRegistration event
+        sendMetaEvent("CompleteRegistration", {
+          full_name: fullName,
+          phone: phone,
+          city: region,
+          country: region === "Boshqa davlat" ? "" : "uz",
+          custom_data: {
+            content_name: tariff,
+            currency: "UZS",
+            value: parseTariffValue(tariff)
+          }
+        });
+
         const tgText = encodeURIComponent(
           `Assalomu alaykum! Ismim ${fullName} (${region}, tajriba: ${experience}). 11-15 Yanvar KHABIB'S ACADEMY "${tariff}" tarifi bo'yicha ro'yxatdan o'tdim. Tel: ${phone}`
         );
@@ -2310,6 +2340,64 @@
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = "Arizani yuborish va joy band qilish";
+      }
+    });
+
+    /* ============================================================
+       8. META PIXEL + CONVERSIONS API (DEDUPLICATED)
+       ============================================================ */
+    function getCookie(name) {
+      const m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+      return m ? decodeURIComponent(m[1]) : "";
+    }
+
+    function generateEventId(prefix) {
+      if (window.crypto && crypto.randomUUID) return `${prefix}_${crypto.randomUUID()}`;
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+    }
+
+    function parseTariffValue(tariffText) {
+      if (tariffText.includes("9 900")) return 9900000;
+      if (tariffText.includes("6 900")) return 6900000;
+      return 4900000;
+    }
+
+    function sendMetaEvent(eventName, details = {}) {
+      const eventId = generateEventId(eventName.toLowerCase());
+      const customData = details.custom_data || {
+        content_name: "KHABIB'S ACADEMY 5-Day Intensive",
+        content_category: "Barber Course"
+      };
+
+      if (typeof window.fbq === "function") {
+        window.fbq("track", eventName, customData, { eventID: eventId });
+      }
+
+      fetch("/api/meta-capi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          event_name: eventName,
+          event_id: eventId,
+          event_source_url: window.location.href,
+          client_user_agent: navigator.userAgent,
+          fbp: getCookie("_fbp"),
+          fbc: getCookie("_fbc"),
+          full_name: details.full_name || "",
+          phone: details.phone || "",
+          city: details.city || "",
+          country: details.country || "",
+          custom_data: customData
+        })
+      }).catch(() => {});
+    }
+
+    // Fire ViewContent once on page load (deduplicated across Pixel & CAPI)
+    sendMetaEvent("ViewContent", {
+      custom_data: {
+        content_name: "KHABIB'S ACADEMY Landing (11-15 Yanvar)",
+        content_category: "Barber Intensive"
       }
     });
   </script>
